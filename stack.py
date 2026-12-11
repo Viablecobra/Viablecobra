@@ -1,4 +1,5 @@
 import os, math, re, urllib.request
+from icons import ICON
 
 ICONS = [
     (["cplusplus"], "#4aa3ff"),
@@ -10,7 +11,7 @@ ICONS = [
     (["javascript"], "#f7df1e"),
     (["cmake"], "#5aa9e6"),
     (["android"], "#3ddc84"),
-    (["termux"], "#e8e8e8"),
+    (["@term"], "#9fb4ff"),
 ]
 CDN = "https://cdn.jsdelivr.net/npm/simple-icons@13/icons/{}.svg"
 R, GX, GY, PADX, PADY, COLS = 44, 84, 70, 20, 14, 5
@@ -40,17 +41,21 @@ for i, (slugs, col) in enumerate(ICONS):
     r_, c_ = divmod(i, COLS)
     cx = PADX + HW / 2 + c_ * GX + (GX / 2 if r_ else 0)
     cy = PADY + R + r_ * GY
-    d = fetch(slugs)
-    if d:
-        icon = f'<g transform="translate({cx - 18:.1f},{cy - 18:.1f}) scale(1.5)"><path d="{d}" fill="{col}"/></g>'
+    if slugs[0].startswith("@"):
+        icon = (f'<g transform="translate({cx - 18:.1f},{cy - 18:.1f}) scale(1.5)" fill="none" stroke="{col}" '
+                f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{ICON[slugs[0][1:]]}</g>')
     else:
-        icon = f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="7" fill="{col}"/>'
+        d = fetch(slugs)
+        if d:
+            icon = f'<g transform="translate({cx - 18:.1f},{cy - 18:.1f}) scale(1.5)"><path d="{d}" fill="{col}"/></g>'
+        else:
+            icon = f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="7" fill="{col}"/>'
     defs += (f'<radialGradient id="h{i}"><stop offset="0" stop-color="{col}" stop-opacity=".28"/>'
              f'<stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>')
     b = f"{i * .3:.1f}s"
     out += (f'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" '
             f'dur="3.2s" begin="{b}" repeatCount="indefinite"/>'
-            f'<polygon points="{hexpts(cx, cy, R)}" fill="#1a1423" stroke="{col}" stroke-width="2.5" stroke-linejoin="round">'
+            f'<polygon points="{hexpts(cx, cy, R)}" fill="#11122b" stroke="{col}" stroke-width="2.5" stroke-linejoin="round">'
             f'<animate attributeName="stroke-opacity" values=".5;1;.5" dur="3.2s" begin="{b}" repeatCount="indefinite"/></polygon>'
             f'<polygon points="{hexpts(cx, cy, R)}" fill="url(#h{i})"/>'
             f'<polygon points="{hexpts(cx, cy, R - 7)}" fill="none" stroke="{col}" stroke-opacity=".25" stroke-linejoin="round"/>'

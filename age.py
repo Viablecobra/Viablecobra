@@ -119,7 +119,7 @@ for gi, (label, _) in enumerate(G):
         hx = cx + dx * (x1 - x0)
         bg = f"{gi * .5 + j * .9:.1f}s"
         hearts += (f'<g transform="translate({hx:.1f},{SY + 20:.1f})"><g>{at("translate", "0 0;0 -30", 2.8, bg)}'
-                   f'<path d="{HP}" transform="scale(.8)" fill="#ff6fa8" opacity="0">'
+                   f'<path d="{HP}" transform="scale(.8)" fill="#d946ef" opacity="0">'
                    f'<animate attributeName="opacity" values="0;1;0" dur="2.8s" begin="{bg}" repeatCount="indefinite"/>'
                    '</path></g></g>')
 
@@ -131,23 +131,23 @@ for _ in range(16):
     b = random.uniform(0, d)
     petals += (f'<g opacity=".85"><animateMotion path="M{px},-12 C{px + 50},{H * .3:.0f} {px - 40},{H * .65:.0f} {px + 30},{H + 12}" '
                f'dur="{d:.1f}s" begin="-{b:.1f}s" repeatCount="indefinite"/>'
-               f'<g>{at("rotate", "0;360", f"{d / 2:.1f}")}<path d="M0,0 C3,-5 9,-3 8,3 C6,7 1,6 0,0Z" fill="#ffb7d5"/></g></g>')
+               f'<g>{at("rotate", "0;360", f"{d / 2:.1f}")}<path d="M0,0 C3,-5 9,-3 8,3 C6,7 1,6 0,0Z" fill="#9aa8ff"/></g></g>')
 
 stars = "".join(
-    f'<circle cx="{random.randint(10, W - 10)}" cy="{random.randint(8, H - 10)}" r="{random.choice([1, 1.4, 1.9])}" fill="#ffc2dc">'
+    f'<circle cx="{random.randint(10, W - 10)}" cy="{random.randint(8, H - 10)}" r="{random.choice([1, 1.4, 1.9])}" fill="#a9b8ff">'
     f'<animate attributeName="opacity" values="0;1;0" dur="{random.uniform(1.6, 3.4):.1f}s" '
     f'begin="{random.uniform(0, 2):.1f}s" repeatCount="indefinite"/></circle>' for _ in range(30))
 
 svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
 <defs>
-<linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5ca8"/><stop offset="1" stop-color="#8a7bff"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c026d3"/><stop offset="1" stop-color="#5b6cff"/></linearGradient>
 {defs}
 </defs>
-<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="18" fill="#120d1a" stroke="url(#g)" stroke-width="2"/>
+<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="18" fill="#0a0b1a" stroke="url(#g)" stroke-width="2"/>
 {stars}
 <text x="{W/2}" y="46" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="800" font-size="30" fill="url(#g)">✦ VCX · age on GitHub ✦</text>
-<text x="{W/2}" y="72" text-anchor="middle" font-family="monospace" font-size="14" fill="#ffd6e8">since {born:%b %d, %Y}</text>
-<line x1="26" y1="{FY:.0f}" x2="{W-26}" y2="{FY:.0f}" stroke="#ff8fc0" stroke-opacity=".3" stroke-dasharray="4 6"/>
+<text x="{W/2}" y="72" text-anchor="middle" font-family="monospace" font-size="14" fill="#c9d6ff">since {born:%b %d, %Y}</text>
+<line x1="26" y1="{FY:.0f}" x2="{W-26}" y2="{FY:.0f}" stroke="#7c8cff" stroke-opacity=".3" stroke-dasharray="4 6"/>
 {body}{hearts}{labels}{petals}
 </svg>"""
 

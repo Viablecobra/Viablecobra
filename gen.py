@@ -13,8 +13,8 @@ req = urllib.request.Request(
 weeks = json.load(urllib.request.urlopen(req))["data"]["user"][
     "contributionsCollection"]["contributionCalendar"]["weeks"]
 
-COL = {"NONE": "#2a2233", "FIRST_QUARTILE": "#ffc2dc", "SECOND_QUARTILE": "#ff8fc0",
-       "THIRD_QUARTILE": "#ff5ca8", "FOURTH_QUARTILE": "#e6007a"}
+COL = {"NONE": "#1b1d3a", "FIRST_QUARTILE": "#a9b8ff", "SECOND_QUARTILE": "#7c8cff",
+       "THIRD_QUARTILE": "#c026d3", "FOURTH_QUARTILE": "#7c3aed"}
 P, PAD, TOP, S = 14, 20, 34, 11
 STEP = 0.08
 
@@ -48,16 +48,16 @@ if SPRITE:
     girl = f'<image href="data:image/png;base64,{b64}" x="-16" y="-24" width="32" height="32"/>'
 else:
     girl = """
-    <circle cx="-13" cy="4" r="5" fill="#ff8fc0"/><circle cx="13" cy="4" r="5" fill="#ff8fc0"/>
-    <ellipse cx="0" cy="-4" rx="12" ry="12" fill="#ff8fc0"/>
+    <circle cx="-13" cy="4" r="5" fill="#7c8cff"/><circle cx="13" cy="4" r="5" fill="#7c8cff"/>
+    <ellipse cx="0" cy="-4" rx="12" ry="12" fill="#7c8cff"/>
     <circle cx="0" cy="-3" r="9.5" fill="#ffe4d0"/>
-    <path d="M-10,-5 Q-8,-16 0,-16 Q8,-16 10,-5 Q4,-10 0,-8 Q-4,-10 -10,-5Z" fill="#ff8fc0"/>
+    <path d="M-10,-5 Q-8,-16 0,-16 Q8,-16 10,-5 Q4,-10 0,-8 Q-4,-10 -10,-5Z" fill="#7c8cff"/>
     <ellipse cx="-4" cy="-1" rx="1.8" ry="2.5" fill="#333"/><ellipse cx="4" cy="-1" rx="1.8" ry="2.5" fill="#333"/>
     <circle cx="-3.4" cy="-1.8" r=".7" fill="#fff"/><circle cx="4.6" cy="-1.8" r=".7" fill="#fff"/>
     <ellipse cx="-6.5" cy="2.5" rx="2" ry="1" fill="#ff7a90" opacity=".7"/>
     <ellipse cx="6.5" cy="2.5" rx="2" ry="1" fill="#ff7a90" opacity=".7"/>
     <path d="M-1.5,3 Q0,4.6 1.5,3" stroke="#a33" fill="none" stroke-width=".8"/>
-    <path d="M-12,-12 L-6,-14 L-8,-8Z M-4,-14 L2,-12 L-4,-8Z" fill="#e6007a"/>
+    <path d="M-12,-12 L-6,-14 L-8,-8Z M-4,-14 L2,-12 L-4,-8Z" fill="#7c3aed"/>
     """
 
 svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">
