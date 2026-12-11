@@ -1,8 +1,12 @@
-import os, json, random, calendar, urllib.request
+import os, base64, random, struct, calendar, urllib.request, json
 from datetime import datetime, timezone
+from pathlib import Path
 
 USER = os.environ.get("USER_NAME", "Viablecobra")
 TOKEN = os.environ["GITHUB_TOKEN"]
+ASSETS = Path(os.environ.get("ASSETS", "assets"))
+ST = ' style="image-rendering:pixelated"' if os.environ.get("PIXELATED") == "1" else ""
+
 req = urllib.request.Request(
     "https://api.github.com/graphql",
     json.dumps({"query": "query($u:String!){user(login:$u){createdAt}}",
@@ -25,306 +29,128 @@ def diff(a, b):
     if mo < 0: mo += 12; y -= 1
     return y, mo, d, h, mi, s
 
-y, mo, dd, hh, mi, ss = diff(born, now)
-frac = now.microsecond / 1e6
+y, mo, dd, hh, _, _ = diff(born, now)
 
-DARK, INK = "#1b1224", "#3a2a4a"
-S, CW, GAP, PADX = 1.6, 118, 28, 48
-W = 6 * CW + 2 * GAP + 2 * PADX
-CYS = [132, 375]
-H = 590
-BOT = 93
+# ---------- sprites ----------
+MIME = {"png": "image/png", "gif": "image/gif"}
 
-def mix(h, f):
-    h = h.lstrip("#")
-    r, g_, b = (int(h[k:k + 2], 16) for k in (0, 2, 4))
-    t = 255 if f > 0 else 0
-    f = abs(f)
-    return "#%02x%02x%02x" % tuple(int(c_ + (t - c_) * f) for c_ in (r, g_, b))
+def dims(buf, name):
+    if buf[:8] == b"\x89PNG\r\n\x1a\n":
+        return struct.unpack(">II", buf[16:24])
+    if buf[:3] == b"GIF":
+        return struct.unpack("<HH", buf[6:10])
+    raise SystemExit(f"unsupported image: {name}")
 
-def at(t, v, dur, begin="0s", kt=""):
-    k = f' keyTimes="{kt}"' if kt else ""
-    return (f'<animateTransform attributeName="transform" type="{t}" values="{v}"{k} '
-            f'dur="{dur}s" begin="{begin}" repeatCount="indefinite"/>')
-
-HP = "M0,5 C-8,-1 -5,-7 0,-3 C5,-7 8,-1 0,5Z"
-def heart(x, y_, s_, col, pulse=False):
-    if pulse:
-        return (f'<g transform="translate({x},{y_})"><path d="{HP}" fill="{col}">'
-                + at("scale", f"{s_};{s_*1.35:.2f};{s_}", 0.9) + '</path></g>')
-    return f'<path transform="translate({x},{y_}) scale({s_})" d="{HP}" fill="{col}"/>'
-
-BLINK = at("scale", "1 1;1 1;1 .1;1 1", 4, kt="0;.92;.96;1")
-
-def eyes(style, brow, bcol, i):
-    eo, bo = "", ""
-    for sd in (-1, 1):
-        wing = (f'<path d="M{sd*4.4},-2.2 L{sd*6.4},-3.8" stroke="{DARK}" '
-                f'stroke-width="1.2" stroke-linecap="round"/>')
-        lash = (f'<path d="M-4.7,-1.4 Q0,-6.6 4.7,-1.2" stroke="{DARK}" stroke-width="1.8" '
-                f'fill="none" stroke-linecap="round"/>')
-        base = ('<ellipse rx="4.3" ry="5.3" fill="#fff"/>'
-                f'<ellipse cy=".4" rx="3.5" ry="4.7" fill="url(#ir{i})"/>')
-        hl = ('<ellipse cx="-1.2" cy="-1.9" rx="1.3" ry="1.5" fill="#fff"/>'
-              '<circle cx="1.5" cy="2.3" r=".7" fill="#fff" opacity=".9"/>')
-        if style == "round":
-            e = (f'<g>{BLINK}{base}<ellipse cy=".6" rx="1.7" ry="2.7" fill="{DARK}"/>'
-                 f'{hl}{lash}{wing}</g>')
-        elif style == "flat":
-            e = (f'<g>{BLINK}{base}<ellipse cy=".6" rx="1.7" ry="2.5" fill="{DARK}"/>{hl}'
-                 '<path d="M-4.6,-6 H4.6 V-.6 Q0,-2.4 -4.6,-.6Z" fill="#ffe3d2"/>'
-                 f'<path d="M-4.7,-.6 Q0,-2.4 4.7,-.6" stroke="{DARK}" stroke-width="1.6" '
-                 f'fill="none" stroke-linecap="round"/>{wing}</g>')
-        elif style == "happy":
-            e = (f'<path d="M-4.4,2.4 Q0,-4 4.4,2.4" stroke="{DARK}" stroke-width="2" '
-                 'fill="none" stroke-linecap="round"/>')
-        elif style == "heart":
-            e = f'<g>{BLINK}{base}{heart(0, .6, .62, "#ff2f6f", True)}{hl}{lash}{wing}</g>'
+def load_theme(d):
+    out = []
+    for n in range(10):
+        for ext in ("png", "gif"):
+            p = d / f"{n}.{ext}"
+            if p.exists():
+                b = p.read_bytes()
+                w, h = dims(b, p)
+                out.append((w, h, f"data:{MIME[ext]};base64," + base64.b64encode(b).decode()))
+                break
         else:
-            e = f'<g>{BLINK}{base}{heart(0, .6, .55, "#ff1f5a", True)}{lash}{wing}</g>'
-        eo += f'<g transform="translate({sd*6.3},5)">{e}</g>'
-        if brow == "angry":
-            bp = f"M{sd*4},-9.6 L{-sd*3.6},-6.2"
-        else:
-            bp = f"M{sd*4},-8 Q0,-10.4 {-sd*3.6},-8.4"
-        bo += (f'<g transform="translate({sd*6.3},5)"><path d="{bp}" stroke="{bcol}" '
-               'stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".85"/></g>')
-    return eo, bo
-
-CFG = {
-    "neko":  ("short", "round", "cat",   "#5cc8ff", .55, "n"),
-    "elf":   ("long",  "round", "smile", "#3fd08a", .45, "n"),
-    "hime":  ("short", "round", "smile", "#b78bff", .55, "n"),
-    "tsun":  ("short", "round", "pout",  "#ff5a5a", .9,  "angry"),
-    "dere":  ("short", "heart", "open",  "#ff4f93", .9,  "n"),
-    "yan":   ("long",  "yan",   "yan",   "#c0003a", .35, "n"),
-    "kuu":   ("bob",   "flat",  "flat",  "#69c9ff", .2,  "n"),
-    "genki": ("short", "happy", "open",  "#ffb347", .65, "n"),
-}
-MOUTH = {
-    "cat":   '<path d="M-3.2,9 Q-1.6,11.2 0,9 Q1.6,11.2 3.2,9" stroke="#b5404f" stroke-width="1" fill="none" stroke-linecap="round"/>',
-    "smile": '<path d="M-3,8.5 Q0,12 3,8.5" stroke="#b5404f" stroke-width="1.1" fill="none" stroke-linecap="round"/>',
-    "open":  '<path d="M-3,8 Q0,13.5 3,8Z" fill="#d6405a"/><path d="M-1.4,10.6 Q0,9.8 1.4,10.6 Q0,12.4 -1.4,10.6Z" fill="#ff8aa0"/>',
-    "pout":  '<path d="M-2.5,10.5 Q0,8 2.5,10.5" stroke="#b5404f" stroke-width="1.1" fill="none" stroke-linecap="round"/>',
-    "flat":  '<path d="M-2,9.5 H2" stroke="#b5404f" stroke-width="1.1" stroke-linecap="round"/>',
-    "yan":   '<path d="M-4.5,8 Q0,14 4.5,8" stroke="#8a0f2e" stroke-width="1.3" fill="none" stroke-linecap="round"/>',
-}
-FACE = ("M-14.5,0 C-14.5,-10 -8,-15 0,-15 C8,-15 14.5,-10 14.5,0 "
-        "C14.5,9 8,17 3,19 Q0,20 -3,19 C-8,17 -14.5,9 -14.5,0Z")
-BANGS = ("M-15.5,3 Q-17,-18 0,-18 Q17,-18 15.5,3 Q14.5,-2 11.5,2 Q10.5,-3 8.5,-6 "
-         "Q7.5,0 5.5,3 Q3.5,-3 2,-8 Q1.5,-2 -1,1.5 Q-3,-3 -4.5,-8 Q-6,-1 -7,3 "
-         "Q-9,-3 -10.5,-7 Q-11.5,-2 -12.5,1 Q-14,2 -15.5,3Z")
-
-def girl(kind, hair, dress, acc, i, cx, cy, board):
-    hs, es, ms, iris, bl, brow = CFG[kind]
-    HF = f"url(#hr{i})"
-    back, mid, front = "", "", ""
-    for sd in (-1, 1):
-        d0 = f"{(i * 0.23 + (0.4 if sd > 0 else 0)) % 3:.2f}s"
-        if kind == "neko":
-            v = f"0 {sd*8} -14;{-7*sd} {sd*8} -14;0 {sd*8} -14;0 {sd*8} -14"
-            back += (f'<g>{at("rotate", v, 3.5, d0, "0;.07;.14;1")}'
-                     f'<path d="M{sd*14},-8 L{sd*12.5},-31 L{sd*2},-16Z" fill="{HF}"/>'
-                     f'<path d="M{sd*11.5},-12 L{sd*11},-24 L{sd*5},-16Z" fill="#ff9fb8"/></g>')
-        elif kind == "elf":
-            v = f"0 {sd*14} 4;{-6*sd} {sd*14} 4;0 {sd*14} 4"
-            mid += (f'<g>{at("rotate", v, 2.8, d0)}'
-                    f'<path d="M{sd*13},-1 L{sd*31},-9 L{sd*14},10Z" fill="url(#sk)"/>'
-                    f'<path d="M{sd*15},1 L{sd*25},-4 L{sd*15.5},6Z" fill="#ffb8b8" opacity=".6"/></g>')
-        elif kind == "hime":
-            v = f"-4 {sd*14} 0;4 {sd*14} 0;-4 {sd*14} 0"
-            back += (f'<g>{at("rotate", v, 2.2, d0)}'
-                     f'<circle cx="{sd*19}" cy="10" r="6.5" fill="{HF}"/>'
-                     f'<circle cx="{sd*21}" cy="21" r="5.5" fill="{HF}"/>'
-                     f'<circle cx="{sd*20}" cy="31" r="4.5" fill="{HF}"/></g>')
-        elif kind == "tsun":
-            v = f"-6 {sd*14} -6;6 {sd*14} -6;-6 {sd*14} -6"
-            back += (f'<g>{at("rotate", v, 1.8, d0)}'
-                     f'<path d="M{sd*14},-8 Q{sd*30},4 {sd*22},38 Q{sd*14},14 {sd*12},0Z" fill="{HF}"/></g>')
-            front += (f'<path d="M{sd*15},-8 L{sd*21},-12 L{sd*21},-4Z '
-                      f'M{sd*15},-8 L{sd*9},-12 L{sd*9},-4Z" fill="#ff3d3d"/>')
-    if kind == "neko":
-        back += (f'<g>{at("rotate", "-12 13 66;16 13 66;-12 13 66", 1.5)}'
-                 f'<path d="M13,66 Q42,70 33,38" stroke="{HF}" stroke-width="6" '
-                 'fill="none" stroke-linecap="round"/></g>')
-        front += ('<circle cx="0" cy="22" r="2.4" fill="#ffd54a" stroke="#c9a000" stroke-width=".6"/>'
-                  '<path d="M-11,11 L-16,10 M-11,13 L-16,14 M11,11 L16,10 M11,13 L16,14" '
-                  'stroke="#d99" stroke-width=".7"/>')
-    elif kind == "elf":
-        front += ('<path d="M8,-16 Q14,-24 21,-17 Q14,-12 8,-16Z" fill="#5fd38d"/>'
-                  '<path d="M9,-16 L19,-17.5" stroke="#2fb37a" stroke-width=".7"/>')
-    elif kind == "hime":
-        front += ('<path d="M-9,-17 L-7,-26 L-3.5,-19 L0,-28 L3.5,-19 L7,-26 L9,-17Z" '
-                  'fill="#ffd54a" stroke="#c9a000" stroke-width=".6"/>'
-                  '<circle cx="0" cy="-22" r="1.5" fill="#ff4f93"/>')
-    elif kind == "tsun":
-        front += ('<g transform="translate(19,-13)"><g stroke="#ff3030" stroke-width="1.4" '
-                  f'fill="none" stroke-linecap="round">{at("scale", "1;1.35;1", .7)}'
-                  '<path d="M-4,-3 Q-1,-3 -1,-6 M4,-3 Q1,-3 1,-6 M-4,3 Q-1,3 -1,6 M4,3 Q1,3 1,6"/></g></g>')
-    elif kind == "dere":
-        for hx, dl in ((-22, 0), (23, .8), (0, 1.5)):
-            front += (f'<g transform="translate({hx},-18)"><g>{at("translate", "0 0;0 -18", 2.4, f"{dl}s")}'
-                      f'<path d="{HP}" transform="scale(.5)" fill="#ff4f93">'
-                      f'<animate attributeName="opacity" values="1;0" dur="2.4s" begin="{dl}s" repeatCount="indefinite"/>'
-                      '</path></g></g>')
-        front += ('<path d="M-12,-15 L-21,-20 L-21,-10Z M-12,-15 L-3,-20 L-3,-10Z" fill="#ff4f93"/>'
-                  '<circle cx="-12" cy="-15" r="2.3" fill="#ff8fc0"/>')
-    elif kind == "yan":
-        back += ('<circle cy="1" r="26" fill="none" stroke="#c0003a" stroke-width="2">'
-                 '<animate attributeName="opacity" values=".1;.7;.1" dur="1.4s" repeatCount="indefinite"/></circle>')
-        front += heart(11, -14, .42, "#ff1f5a", True)
-    elif kind == "kuu":
-        front += ('<path d="M-10,17 Q0,21 10,17 L11,24 Q0,28 -11,24Z" fill="#69c9ff"/>'
-                  '<path d="M10,-14 H16 M13,-17 V-11 M11,-16 L15,-12 M15,-16 L11,-12" '
-                  'stroke="#e6f6ff" stroke-width="1" stroke-linecap="round"/>')
-    elif kind == "genki":
-        back += (f'<g>{at("rotate", "-8 11 -14;10 11 -14;-8 11 -14", 1.1)}'
-                 f'<path d="M10,-15 Q32,-10 25,18 Q23,3 12,-6Z" fill="{HF}"/></g>')
-        front += ('<path d="M-11,-17 l1.6,3.4 3.6,.5 -2.7,2.5 .7,3.6 -3.2,-1.8 -3.2,1.8 '
-                  '.7,-3.6 -2.7,-2.5 3.6,-.5Z" fill="#ffe14a"/>')
-
-    defs = (f'<defs><linearGradient id="ir{i}" x1="0" y1="0" x2="0" y2="1">'
-            f'<stop offset="0" stop-color="{mix(iris, -.5)}"/><stop offset="1" stop-color="{mix(iris, .4)}"/></linearGradient>'
-            f'<linearGradient id="hr{i}" x1="0" y1="0" x2="0" y2="1">'
-            f'<stop offset="0" stop-color="{mix(hair, .28)}"/><stop offset=".5" stop-color="{hair}"/>'
-            f'<stop offset="1" stop-color="{mix(hair, -.3)}"/></linearGradient></defs>')
-    hb = {
-        "short": f'<ellipse cy="0" rx="18" ry="19" fill="{HF}"/>',
-        "long": (f'<path d="M-18,0 Q-19,-21 0,-21 Q19,-21 18,0 L22,44 Q0,52 -22,44Z" fill="{HF}"/>'
-                 f'<path d="M-12,-10 Q-17,15 -17,40 M12,-10 Q17,15 17,40" stroke="{mix(hair, .4)}" '
-                 'stroke-width="1" fill="none" opacity=".35"/>'),
-        "bob": f'<path d="M-18,0 Q-19,-21 0,-21 Q19,-21 18,0 L18,18 L-18,18Z" fill="{HF}"/>',
-    }[hs]
-    sl = ""
-    for sd in (-1, 1):
-        sl += (f'<path d="M{sd*14.8},-6 Q{sd*18.5},8 {sd*14},22 Q{sd*12.4},11 {sd*11.8},1Z" fill="{HF}"/>')
-    dd_ = mix(dress, -.2)
-    body = ('<path d="M-3.6,16 H3.6 V23 H-3.6Z" fill="#f2c5ad"/>'
-            f'<path d="M-11,22 Q0,18.5 11,22 L14,42 L-14,42Z" fill="{dress}"/>'
-            f'<path d="M-12,40 L12,40 L25,71 Q0,77 -25,71Z" fill="{dress}"/>'
-            f'<path d="M-25,71 Q0,77 25,71" stroke="{acc}" stroke-width="1.6" fill="none"/>'
-            f'<path d="M-6,41 L-10,74 M0,41 V75 M6,41 L10,74" stroke="{dd_}" stroke-width=".8" opacity=".6"/>'
-            '<path d="M-11,22 Q0,19 11,22 L9,28 L0,34 L-9,28Z" fill="#fff"/>'
-            f'<path d="M-9,28 L0,34 L9,28" stroke="{acc}" stroke-width="1.2" fill="none"/>'
-            f'<path d="M0,26 L-7,22 L-7,30Z M0,26 L7,22 L7,30Z" fill="{acc}"/>'
-            f'<circle cx="0" cy="26" r="2" fill="{mix(acc, .35)}"/>')
-    legs = ""
-    for lx in (-9, 2.6):
-        legs += (f'<rect x="{lx}" y="72" width="6.4" height="5" fill="#f7d3bf"/>'
-                 f'<rect x="{lx}" y="77" width="6.4" height="11" rx="1" fill="#2b2233"/>'
-                 f'<rect x="{lx}" y="77" width="6.4" height="1.8" fill="{acc}"/>'
-                 f'<ellipse cx="{lx+3.2}" cy="89.8" rx="6.2" ry="3.2" fill="{INK}"/>'
-                 f'<ellipse cx="{lx+2}" cy="88.8" rx="2.2" ry=".9" fill="#fff" opacity=".35"/>')
-    face = (f'<path d="{FACE}" fill="url(#sk)"/>'
-            f'<ellipse cx="-8.5" cy="10.5" rx="4" ry="2.2" fill="url(#bl)" opacity="{bl}"/>'
-            f'<ellipse cx="8.5" cy="10.5" rx="4" ry="2.2" fill="url(#bl)" opacity="{bl}"/>'
-            '<path d="M-.5,10.8 Q0,11.5 .7,10.8" stroke="#e3a08f" stroke-width=".7" fill="none" stroke-linecap="round"/>')
-    eo, bo = eyes(es, brow, mix(hair, -.45), i)
-    mouth = f'<g transform="translate(0,3)">{MOUTH[ms]}</g>'
-    bangs = (f'<path d="{BANGS}" transform="translate(0,2)" fill="#000" opacity=".13"/>'
-             f'<path d="{BANGS}" fill="{HF}"/>')
-    shine = ('<path d="M-10,-13 Q0,-19 10,-13" stroke="#fff" stroke-width="2.2" fill="none" '
-             'stroke-linecap="round" opacity=".35"/>')
-    arms = (f'<circle cx="-12" cy="24" r="4.2" fill="{dress}"/><circle cx="12" cy="24" r="4.2" fill="{dress}"/>'
-            '<path d="M-12,25 L-19,45 M12,25 L19,45" stroke="#ffe0cc" stroke-width="4.2" '
-            'stroke-linecap="round" fill="none"/>')
-    sign = (f'<g>{at("rotate", "-3 0 45;3 0 45;-3 0 45", 2.6, f"{i*.2:.1f}s")}'
-            f'<rect x="-19" y="28" width="38" height="34" rx="6" fill="#fff7fb" stroke="{acc}" stroke-width="2.5"/>'
-            f'<rect x="-15" y="32" width="30" height="26" rx="4" fill="none" stroke="{acc}" '
-            'stroke-width=".8" stroke-dasharray="2 2" opacity=".6"/>'
-            f'{board}<circle cx="-19" cy="45" r="3.2" fill="#ffe0cc"/><circle cx="19" cy="45" r="3.2" fill="#ffe0cc"/></g>')
-    inner = (defs + back + hb + legs + body + face + mid + eo + mouth + bangs + sl + shine
-             + bo + front + arms + sign)
-    return (f'<g transform="translate({cx},{cy}) scale({S})">'
-            f'<ellipse cy="{BOT-1}" rx="24" ry="4.5" fill="#000" opacity=".28"/>'
-            f'<g>{at("translate", "0 0;0 -3;0 0", 1.4, f"{i*.17:.2f}s")}{inner}</g></g>')
-
-TXT = (f'x="0" y="54.5" text-anchor="middle" font-size="26" font-weight="800" '
-       f'fill="{INK}" font-family="Segoe UI,Arial,sans-serif"')
-
-def static_digit(v):
-    return f'<text {TXT}>{v}</text>'
-
-def cyc_digit(seq, step, pos):
-    N = len(seq); dur = N * step
-    kt = ";".join(f"{k/N:.5f}" for k in range(N))
-    out = ""
-    for dg in sorted(set(seq)):
-        vals = ";".join("1" if q == dg else "0" for q in seq)
-        out += (f'<text {TXT} opacity="0"><animate attributeName="opacity" calcMode="discrete" '
-                f'values="{vals}" keyTimes="{kt}" dur="{dur}s" begin="-{pos:.3f}s" '
-                f'repeatCount="indefinite"/>{dg}</text>')
+            return None
     return out
 
-PAL = [
-    ("neko",  "#ffb6d5", "#ff8fc0", "#ff5ca8"),
-    ("elf",   "#f4f0c8", "#6bcf9a", "#2fb37a"),
-    ("hime",  "#ffd86b", "#ff9ecb", "#e6a800"),
-    ("tsun",  "#ff7a45", "#c93c5a", "#ff3d3d"),
-    ("dere",  "#ff9fc8", "#ffb3d9", "#ff4f93"),
-    ("yan",   "#2b1633", "#7a1235", "#ff1f5a"),
-    ("kuu",   "#9fd8ff", "#5b8def", "#69c9ff"),
-    ("genki", "#ffb347", "#ffd54a", "#ff8a00"),
-    ("neko",  "#bfa6ff", "#8a7bff", "#6b5bff"),
-    ("elf",   "#cfeaff", "#7bc0ff", "#4aa8ff"),
-    ("hime",  "#ffb6d5", "#c79bff", "#a066ff"),
-    ("yan",   "#4a2a6a", "#a02050", "#ff3d7f"),
-]
-G = [
-    ("YEARS", f"{y:02d}", None),
-    ("MONTHS", f"{mo:02d}", None),
-    ("DAYS", f"{dd:02d}", None),
-    ("HOURS", None, (24, 3600, hh * 3600 + mi * 60 + ss + frac)),
-    ("MIN", None, (60, 60, mi * 60 + ss + frac)),
-    ("SEC", None, (60, 1, ss + frac)),
-]
+themes = {}
+if ASSETS.is_dir():
+    for d in sorted(ASSETS.iterdir()):
+        if d.is_dir():
+            t = load_theme(d)
+            if t:
+                themes[d.name] = t
+pick = [n for n in os.environ.get("THEMES", "").split(",") if n in themes]
+names = pick or list(themes)
+if not names:
+    raise SystemExit("no themes: put 0-9.png|gif in assets/<theme>/")
 
-girls, labels, floors = "", "", ""
-i = 0
-for r, row in enumerate([G[:3], G[3:]]):
-    cy = CYS[r]
-    x = PADX + CW / 2
-    fy = cy + BOT * S
-    floors += (f'<line x1="26" y1="{fy:.0f}" x2="{W-26}" y2="{fy:.0f}" stroke="#ff8fc0" '
-               'stroke-opacity=".3" stroke-dasharray="4 6"/>')
-    for label, digs, cyc in row:
-        x0 = x
-        for k in range(2):
-            if cyc:
-                N, step, pos = cyc
-                seq = [q // 10 for q in range(N)] if k == 0 else [q % 10 for q in range(N)]
-                board = cyc_digit(seq, step, pos)
-            else:
-                board = static_digit(digs[k])
-            girls += girl(*PAL[i], i, f"{x:.1f}", cy, board)
-            x += CW; i += 1
-        mid = (x0 + x - CW) / 2
-        ly = fy + 30
-        labels += (f'<text x="{mid:.1f}" y="{ly:.0f}" text-anchor="middle" font-family="monospace" '
-                   f'font-weight="700" font-size="18" letter-spacing="4" fill="url(#g)">{label}</text>')
-        if label == "SEC":
-            labels += (f'<circle cx="{mid + 48:.1f}" cy="{ly - 6:.0f}" r="4" fill="#ff3d7f">'
-                       '<animate attributeName="opacity" values="1;.1;1" dur="1s" repeatCount="indefinite"/></circle>')
-        x += GAP
+# ---------- layout ----------
+G = [("YEARS", f"{y:02d}"), ("MONTHS", f"{mo:02d}"), ("DAYS", f"{dd:02d}"), ("HOURS", f"{hh:02d}")]
+cells = []
+for gi, (_, txt) in enumerate(G):
+    for ch in txt:
+        cells.append((gi, names[len(cells) % len(names)], int(ch)))
 
-random.seed(7)
+W, PAD, GD, GG, TARGET = 860, 36, 8, 40, 230
+ratio = sum(themes[t][dg][0] / themes[t][dg][1] for _, t, dg in cells)
+fixed = GD * (len(cells) - len(G)) + GG * (len(G) - 1)
+T = min(TARGET, (W - 2 * PAD - fixed) / ratio)
+x = (W - (ratio * T + fixed)) / 2
+SY = 130
+FY = SY + T
+LY = FY + 34
+H = int(LY + 30)
+
+def at(t, v, dur, begin="0s"):
+    return (f'<animateTransform attributeName="transform" type="{t}" values="{v}" '
+            f'dur="{dur}s" begin="{begin}" repeatCount="indefinite"/>')
+
+defs, seen = "", set()
+for _, t, dg in cells:
+    if (t, dg) not in seen:
+        seen.add((t, dg))
+        w, h, href = themes[t][dg]
+        defs += f'<image id="s{names.index(t)}_{dg}" width="{w}" height="{h}" href="{href}"{ST}/>'
+
+body, gx = "", {}
+for k, (gi, t, dg) in enumerate(cells):
+    w, h, _ = themes[t][dg]
+    sw = w * T / h
+    gx.setdefault(gi, [x, x])
+    body += (f'<g transform="translate({x:.1f},{SY:.1f})">'
+             f'<ellipse cx="{sw/2:.1f}" cy="{T-2:.1f}" rx="{sw*.32:.1f}" ry="{T*.03:.1f}" fill="#000" opacity=".3"/>'
+             f'<g>{at("translate", "0 0;0 -6;0 0", f"{1.5 + (k % 3) * .25:.2f}", f"{k * .18:.2f}s")}'
+             f'<g transform="scale({T / h:.5f})"><use href="#s{names.index(t)}_{dg}"/></g></g></g>')
+    gx[gi][1] = x + sw
+    nxt = cells[k + 1][0] if k + 1 < len(cells) else None
+    x += sw + (GD if nxt == gi else GG)
+
+HP = "M0,5 C-8,-1 -5,-7 0,-3 C5,-7 8,-1 0,5Z"
+labels, hearts = "", ""
+for gi, (label, _) in enumerate(G):
+    x0, x1 = gx[gi]
+    cx = (x0 + x1) / 2
+    labels += (f'<text x="{cx:.1f}" y="{LY:.0f}" text-anchor="middle" font-family="monospace" '
+               f'font-weight="700" font-size="20" letter-spacing="5" fill="url(#g)">{label}</text>')
+    for j, dx in enumerate((-.3, 0, .3)):
+        hx = cx + dx * (x1 - x0)
+        bg = f"{gi * .5 + j * .9:.1f}s"
+        hearts += (f'<g transform="translate({hx:.1f},{SY + 20:.1f})"><g>{at("translate", "0 0;0 -30", 2.8, bg)}'
+                   f'<path d="{HP}" transform="scale(.8)" fill="#ff6fa8" opacity="0">'
+                   f'<animate attributeName="opacity" values="0;1;0" dur="2.8s" begin="{bg}" repeatCount="indefinite"/>'
+                   '</path></g></g>')
+
+random.seed(11)
+petals = ""
+for _ in range(16):
+    px = random.randint(0, W)
+    d = random.uniform(7, 13)
+    b = random.uniform(0, d)
+    petals += (f'<g opacity=".85"><animateMotion path="M{px},-12 C{px + 50},{H * .3:.0f} {px - 40},{H * .65:.0f} {px + 30},{H + 12}" '
+               f'dur="{d:.1f}s" begin="-{b:.1f}s" repeatCount="indefinite"/>'
+               f'<g>{at("rotate", "0;360", f"{d / 2:.1f}")}<path d="M0,0 C3,-5 9,-3 8,3 C6,7 1,6 0,0Z" fill="#ffb7d5"/></g></g>')
+
 stars = "".join(
     f'<circle cx="{random.randint(10, W - 10)}" cy="{random.randint(8, H - 10)}" r="{random.choice([1, 1.4, 1.9])}" fill="#ffc2dc">'
     f'<animate attributeName="opacity" values="0;1;0" dur="{random.uniform(1.6, 3.4):.1f}s" '
-    f'begin="{random.uniform(0, 2):.1f}s" repeatCount="indefinite"/></circle>' for _ in range(34))
+    f'begin="{random.uniform(0, 2):.1f}s" repeatCount="indefinite"/></circle>' for _ in range(30))
 
 svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
 <defs>
 <linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5ca8"/><stop offset="1" stop-color="#8a7bff"/></linearGradient>
-<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2e8"/><stop offset="1" stop-color="#ffd9c4"/></linearGradient>
-<radialGradient id="bl"><stop offset="0" stop-color="#ff6f9a"/><stop offset="1" stop-color="#ff6f9a" stop-opacity="0"/></radialGradient>
+{defs}
 </defs>
 <rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="18" fill="#120d1a" stroke="url(#g)" stroke-width="2"/>
 {stars}
-<text x="{W/2}" y="40" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="800" font-size="28" fill="url(#g)">✦ VCX · age on GitHub ✦</text>
-<text x="{W/2}" y="64" text-anchor="middle" font-family="monospace" font-size="14" fill="#ffd6e8">since {born:%b %d, %Y}</text>
-{floors}{girls}{labels}
+<text x="{W/2}" y="46" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="800" font-size="30" fill="url(#g)">✦ VCX · age on GitHub ✦</text>
+<text x="{W/2}" y="72" text-anchor="middle" font-family="monospace" font-size="14" fill="#ffd6e8">since {born:%b %d, %Y}</text>
+<line x1="26" y1="{FY:.0f}" x2="{W-26}" y2="{FY:.0f}" stroke="#ff8fc0" stroke-opacity=".3" stroke-dasharray="4 6"/>
+{body}{hearts}{labels}{petals}
 </svg>"""
 
 os.makedirs("dist", exist_ok=True)
 open("dist/age.svg", "w").write(svg)
+print(f"age.svg {len(svg) / 1024:.0f} KB, themes: {names}")
