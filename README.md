@@ -24,12 +24,19 @@
 ## 🧰 Stack
 
 <p align="center">
-  <img src="https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=cplusplus&logoColor=white" />
-  <img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" />
-  <img src="https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" />
-  <img src="https://img.shields.io/badge/Termux-000000?style=for-the-badge&logo=termux&logoColor=white" />
-  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" />
+  <img src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/stack.svg" />
+</p>
+
+## 📌 Pinned
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/pins.svg" />
+</p>
+
+## 👀 Visitors
+
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=Viablecobra&label=Visitors&color=ff5ca8&style=for-the-badge" />
 </p>
 
 ## 🛠️ Projects

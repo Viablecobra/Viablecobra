@@ -17,6 +17,8 @@ jobs:
           python3 stats.py
           python3 header.py
           python3 age.py
+          python3 stack.py
+          python3 pins.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USER_NAME: ${{ github.repository_owner }}
