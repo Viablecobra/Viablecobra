@@ -9,6 +9,10 @@
   <img src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/girl.svg" />
 </p>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/age.svg" />
+</p>
+
 ## ⚙️ What I do
 - 🧱 Native C++ mods for Minecraft Bedrock
 - 🔬 Reverse engineering, own tooling
