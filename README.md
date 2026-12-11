@@ -27,6 +27,14 @@
 </p>
 
 <p align="center">
+  <img alt="Latest commits" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/commits.svg" />
+</p>
+
+<p align="center">
+  <img alt="Skill meter" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/skills.svg" />
+</p>
+
+<p align="center">
   <img alt="Stack" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/h_stack.svg" />
   <img alt="C++, C, Rust, Python, Kotlin, Java, JavaScript, CMake, Android, Termux" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/stack.svg" />
 </p>
