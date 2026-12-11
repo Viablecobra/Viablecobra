@@ -23,25 +23,16 @@
 </p>
 
 <p align="center">
-  <img alt="Terminal" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/terminal.svg" />
-</p>
-
-<p align="center">
   <img alt="What I do" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/p_about.svg" />
 </p>
 
 <p align="center">
-  <img alt="Latest commits" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/commits.svg" />
+  <img alt="Currently" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/p_current.svg" />
 </p>
 
-<p align="center">
-  <img alt="Skill meter" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/skills.svg" />
-</p>
-
-<p align="center">
-  <img alt="Stack" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/h_stack.svg" />
-  <img alt="C++, C, Rust, Python, Kotlin, Java, JavaScript, CMake, Android, Termux" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/stack.svg" />
-</p>
+<details>
+<summary><b>Projects and mods</b></summary>
+<br>
 
 <p align="center">
   <img alt="Mod showcase" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/showcase.svg" />
@@ -56,8 +47,29 @@
   <img alt="Pinned repositories" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/pins.svg" />
 </p>
 
+</details>
+
+<details>
+<summary><b>Skills and stack</b></summary>
+<br>
+
 <p align="center">
-  <img alt="Currently" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/p_current.svg" />
+  <img alt="Skill meter" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/skills.svg" />
+</p>
+
+<p align="center">
+  <img alt="Stack" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/h_stack.svg" />
+  <img alt="C++, C, Rust, Python, Kotlin, Java, JavaScript, CMake, Android, Termux" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/stack.svg" />
+</p>
+
+</details>
+
+<details>
+<summary><b>Stats and activity</b></summary>
+<br>
+
+<p align="center">
+  <img alt="Latest commits" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/commits.svg" />
 </p>
 
 <p align="center">
@@ -69,6 +81,33 @@
   <img alt="Visitors" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/h_visitors.svg" />
   <img alt="Visitors" src="https://komarev.com/ghpvc/?username=Viablecobra&label=Visitors&color=2563eb&style=for-the-badge" />
 </p>
+
+<p align="center">
+  <img alt="Terminal" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/terminal.svg" />
+</p>
+
+</details>
+
+<details>
+<summary><b>Crackme: can you make it return 1?</b></summary>
+<br>
+
+```asm
+// uint32_t check(uint32_t w0)
+check:
+    eor   w1, w0, #0x55555555
+    ror   w1, w1, #8
+    add   w1, w1, #0x337
+    mov   w2, #0xBEEF
+    movk  w2, #0xDEAD, lsl #16
+    cmp   w1, w2
+    cset  w0, eq
+    ret
+```
+
+Found the input? [Tell me in an issue](https://github.com/Viablecobra/Viablecobra/issues/new?title=Crackme+solved).
+
+</details>
 
 <p align="center">
   <img alt="Contact" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/p_contact.svg" />
