@@ -80,7 +80,9 @@
 </p>
 
 
-### Crackme: can you make it return 1?
+<p align="center">
+  <img alt="Crackme: can you make it return 1?" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/h_crackme.svg" />
+</p>
 
 ```asm
 // uint32_t check(uint32_t w0)
@@ -95,7 +97,9 @@ check:
     ret
 ```
 
-Found the input? [Tell me in an issue](https://github.com/Viablecobra/Viablecobra/issues/new?title=Crackme+solved).
+<p align="center">
+  <a href="https://github.com/Viablecobra/Viablecobra/issues/new?title=Crackme+solved"><img alt="Found the input? Tell me in an issue" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/b_crackme.svg" /></a>
+</p>
 
 
 <p align="center">

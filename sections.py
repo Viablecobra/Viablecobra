@@ -63,7 +63,7 @@ panel("p_projects", "Projects", "layers", [
 panel("p_current", "Currently", "target", [
     ("code", "Hooking and patching", "MCBE natively"),
     ("layers", "Porting", "more features to Bedrock"),
-    ("sparkle", "Polishing", "this profile, girls and all"),
+    ("sparkle", "Polishing", "this profile"),
 ])
 panel("p_contact", "Contact", "mail", [
     ("chat", "Email", "viablecobra.studio@gmail.com"),
@@ -77,3 +77,16 @@ save("footer", 56,
      + f'<text x="{W / 2}" y="46" text-anchor="middle" font-family="monospace" font-size="13" '
        f'fill="#7a8fb8">built from a phone, drawn by Actions</text>')
 print("sections done")
+# ---------- crackme cards ----------
+save("h_crackme", 92,
+     f'<rect x="1" y="1" width="{W - 2}" height="90" rx="18" fill="{CARD}" stroke="url(#g)" stroke-width="2"/>'
+     f'<polygon points="{hexpts(44, 46, 26)}" fill="#000" stroke="url(#g)" stroke-width="2"/>'
+     + icon("target", 31, 33, 26, "#38bdf8")
+     + f'<text x="86" y="42" font-family="{FONT}" font-weight="800" font-size="28" fill="url(#g)">Crackme</text>'
+     f'<text x="86" y="68" font-family="{FONT}" font-size="17" fill="{TXT}">Can you make it return 1?</text>')
+save("b_crackme", 64,
+     f'<rect x="45" y="6" width="340" height="52" rx="26" fill="{CARD}" stroke="url(#g)" stroke-width="2">'
+     '<animate attributeName="stroke-width" values="2;4;2" dur="2s" repeatCount="indefinite"/></rect>'
+     + icon("chat", 70, 20, 24, "#38bdf8")
+     + f'<text x="228" y="38" text-anchor="middle" font-family="{FONT}" font-size="17" fill="{TXT}">'
+     f'Found the input? <tspan font-weight="800" fill="{SKY}">Tell me</tspan></text>')
