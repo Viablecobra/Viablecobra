@@ -19,9 +19,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USER_NAME: ${{ github.repository_owner }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          USER_NAME: ${{ github.repository_owner }}
       - uses: crazy-max/ghaction-github-pages@v3.1.0
         with:
           target_branch: output
