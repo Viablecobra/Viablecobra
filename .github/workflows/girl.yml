@@ -20,6 +20,7 @@ jobs:
           python3 stack.py
           python3 pins.py
           python3 sections.py
+          python3 widgets.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USER_NAME: ${{ github.repository_owner }}

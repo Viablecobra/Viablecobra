@@ -15,6 +15,14 @@
 </p>
 
 <p align="center">
+  <a href="https://music.youtube.com/watch?v=HZbsLxL7GeM"><img alt="Music player" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/music.svg" /></a>
+</p>
+
+<p align="center">
+  <img alt="Terminal" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/terminal.svg" />
+</p>
+
+<p align="center">
   <img alt="What I do" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/p_about.svg" />
 </p>
 
