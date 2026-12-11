@@ -22,6 +22,7 @@ jobs:
           python3 sections.py
           python3 widgets.py
           python3 feed.py
+          python3 extras.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USER_NAME: ${{ github.repository_owner }}

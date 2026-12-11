@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <img alt="VCX in ARM64 bytes" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/hex.svg" />
+</p>
+
+<p align="center">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&color=60a5fa&center=true&vCenter=true&width=435&lines=Hooking+MCBE+on+Termux;Native+C%2B%2B+mods;Own+RE+tooling;No+PC.+No+excuses." />
 </p>
 
@@ -37,6 +41,10 @@
 <p align="center">
   <img alt="Stack" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/h_stack.svg" />
   <img alt="C++, C, Rust, Python, Kotlin, Java, JavaScript, CMake, Android, Termux" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/stack.svg" />
+</p>
+
+<p align="center">
+  <img alt="Mod showcase" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/showcase.svg" />
 </p>
 
 <p align="center">
