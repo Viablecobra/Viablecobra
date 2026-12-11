@@ -39,9 +39,14 @@
 ## 📊 Stats
 
 
-![stats](https://github-readme-stats.vercel.app/api?username=Viablecobra&show_icons=true&theme=tokyonight)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/header.svg" />
+</p>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/girl.svg" />
+</p>
 
-
-
-![langs](https://github-readme-stats.vercel.app/api/top-langs/?username=Viablecobra&layout=compact&theme=tokyonight)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/stats.svg" />
+</p>
