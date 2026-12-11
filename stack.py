@@ -11,7 +11,7 @@ ICONS = [
     (["javascript"], "#f7df1e"),
     (["cmake"], "#5aa9e6"),
     (["android"], "#3ddc84"),
-    (["@term"], "#9fb4ff"),
+    (["@term"], "#60a5fa"),
 ]
 CDN = "https://cdn.jsdelivr.net/npm/simple-icons@13/icons/{}.svg"
 R, GX, GY, PADX, PADY, COLS = 44, 84, 70, 20, 14, 5
@@ -55,7 +55,7 @@ for i, (slugs, col) in enumerate(ICONS):
     b = f"{i * .3:.1f}s"
     out += (f'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" '
             f'dur="3.2s" begin="{b}" repeatCount="indefinite"/>'
-            f'<polygon points="{hexpts(cx, cy, R)}" fill="#11122b" stroke="{col}" stroke-width="2.5" stroke-linejoin="round">'
+            f'<polygon points="{hexpts(cx, cy, R)}" fill="#0a0f1c" stroke="{col}" stroke-width="2.5" stroke-linejoin="round">'
             f'<animate attributeName="stroke-opacity" values=".5;1;.5" dur="3.2s" begin="{b}" repeatCount="indefinite"/></polygon>'
             f'<polygon points="{hexpts(cx, cy, R)}" fill="url(#h{i})"/>'
             f'<polygon points="{hexpts(cx, cy, R - 7)}" fill="none" stroke="{col}" stroke-opacity=".25" stroke-linejoin="round"/>'

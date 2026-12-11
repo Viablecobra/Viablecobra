@@ -69,57 +69,41 @@ if not names:
 
 # ---------- layout ----------
 G = [("YEARS", f"{y:02d}"), ("MONTHS", f"{mo:02d}"), ("DAYS", f"{dd:02d}"), ("HOURS", f"{hh:02d}")]
-cells = []
-for gi, (_, txt) in enumerate(G):
-    for ch in txt:
-        cells.append((gi, names[len(cells) % len(names)], int(ch)))
-
-W, PAD, GD, GG, TARGET = 860, 36, 8, 40, 230
-ratio = sum(themes[t][dg][0] / themes[t][dg][1] for _, t, dg in cells)
-fixed = GD * (len(cells) - len(G)) + GG * (len(G) - 1)
-T = min(TARGET, (W - 2 * PAD - fixed) / ratio)
-x = (W - (ratio * T + fixed)) / 2
-SY = 130
-FY = SY + T
-LY = FY + 34
-H = int(LY + 30)
+W, TMAX, GD = 430, 100, 6
+SY, ROW = 96, TMAX + 52
+H = SY + 2 * ROW + 8
 
 def at(t, v, dur, begin="0s"):
     return (f'<animateTransform attributeName="transform" type="{t}" values="{v}" '
             f'dur="{dur}s" begin="{begin}" repeatCount="indefinite"/>')
 
-defs, seen = "", set()
-for _, t, dg in cells:
-    if (t, dg) not in seen:
-        seen.add((t, dg))
-        w, h, href = themes[t][dg]
-        defs += f'<image id="s{names.index(t)}_{dg}" width="{w}" height="{h}" href="{href}"{ST}/>'
-
-body, gx = "", {}
-for k, (gi, t, dg) in enumerate(cells):
-    w, h, _ = themes[t][dg]
-    sw = w * T / h
-    gx.setdefault(gi, [x, x])
-    body += (f'<g transform="translate({x:.1f},{SY:.1f})">'
-             f'<ellipse cx="{sw/2:.1f}" cy="{T-2:.1f}" rx="{sw*.32:.1f}" ry="{T*.03:.1f}" fill="#000" opacity=".3"/>'
-             f'<g>{at("translate", "0 0;0 -6;0 0", f"{1.5 + (k % 3) * .25:.2f}", f"{k * .18:.2f}s")}'
-             f'<g transform="scale({T / h:.5f})"><use href="#s{names.index(t)}_{dg}"/></g></g></g>')
-    gx[gi][1] = x + sw
-    nxt = cells[k + 1][0] if k + 1 < len(cells) else None
-    x += sw + (GD if nxt == gi else GG)
-
 HP = "M0,5 C-8,-1 -5,-7 0,-3 C5,-7 8,-1 0,5Z"
-labels, hearts = "", ""
-for gi, (label, _) in enumerate(G):
-    x0, x1 = gx[gi]
-    cx = (x0 + x1) / 2
-    labels += (f'<text x="{cx:.1f}" y="{LY:.0f}" text-anchor="middle" font-family="monospace" '
-               f'font-weight="700" font-size="20" letter-spacing="5" fill="url(#g)">{label}</text>')
-    for j, dx in enumerate((-.3, 0, .3)):
-        hx = cx + dx * (x1 - x0)
+defs, body, labels, hearts, seen, k = "", "", "", "", set(), 0
+for gi, (label, txt) in enumerate(G):
+    cx, top = 112 + (gi % 2) * 206, SY + (gi // 2) * ROW
+    digs = [(names[(k + n) % len(names)], int(ch)) for n, ch in enumerate(txt)]
+    ratio = sum(themes[t][d][0] / themes[t][d][1] for t, d in digs)
+    T = min(TMAX, (180 - GD) / ratio)
+    x = cx - (ratio * T + GD) / 2
+    for t, dg in digs:
+        w, h, href = themes[t][dg]
+        sid = f"s{names.index(t)}_{dg}"
+        if sid not in seen:
+            seen.add(sid)
+            defs += f'<image id="{sid}" width="{w}" height="{h}" href="{href}"{ST}/>'
+        sw = w * T / h
+        body += (f'<g transform="translate({x:.1f},{top:.1f})">'
+                 f'<ellipse cx="{sw/2:.1f}" cy="{T-2:.1f}" rx="{sw*.32:.1f}" ry="{T*.03:.1f}" fill="#000" opacity=".3"/>'
+                 f'<g>{at("translate", "0 0;0 -5;0 0", f"{1.5 + (k % 3) * .25:.2f}", f"{k * .18:.2f}s")}'
+                 f'<g transform="scale({T / h:.5f})"><use href="#{sid}"/></g></g></g>')
+        x += sw + GD
+        k += 1
+    labels += (f'<text x="{cx}" y="{top + TMAX + 30}" text-anchor="middle" font-family="monospace" '
+               f'font-weight="700" font-size="18" letter-spacing="4" fill="url(#g)">{label}</text>')
+    for j, dx in enumerate((-88, 88)):
         bg = f"{gi * .5 + j * .9:.1f}s"
-        hearts += (f'<g transform="translate({hx:.1f},{SY + 20:.1f})"><g>{at("translate", "0 0;0 -30", 2.8, bg)}'
-                   f'<path d="{HP}" transform="scale(.8)" fill="#d946ef" opacity="0">'
+        hearts += (f'<g transform="translate({cx + dx},{top + 40})"><g>{at("translate", "0 0;0 -30", 2.8, bg)}'
+                   f'<path d="{HP}" transform="scale(.8)" fill="#38bdf8" opacity="0">'
                    f'<animate attributeName="opacity" values="0;1;0" dur="2.8s" begin="{bg}" repeatCount="indefinite"/>'
                    '</path></g></g>')
 
@@ -131,23 +115,22 @@ for _ in range(16):
     b = random.uniform(0, d)
     petals += (f'<g opacity=".85"><animateMotion path="M{px},-12 C{px + 50},{H * .3:.0f} {px - 40},{H * .65:.0f} {px + 30},{H + 12}" '
                f'dur="{d:.1f}s" begin="-{b:.1f}s" repeatCount="indefinite"/>'
-               f'<g>{at("rotate", "0;360", f"{d / 2:.1f}")}<path d="M0,0 C3,-5 9,-3 8,3 C6,7 1,6 0,0Z" fill="#9aa8ff"/></g></g>')
+               f'<g>{at("rotate", "0;360", f"{d / 2:.1f}")}<path d="M0,0 C3,-5 9,-3 8,3 C6,7 1,6 0,0Z" fill="#93c5fd"/></g></g>')
 
 stars = "".join(
-    f'<circle cx="{random.randint(10, W - 10)}" cy="{random.randint(8, H - 10)}" r="{random.choice([1, 1.4, 1.9])}" fill="#a9b8ff">'
+    f'<circle cx="{random.randint(10, W - 10)}" cy="{random.randint(8, H - 10)}" r="{random.choice([1, 1.4, 1.9])}" fill="#93c5fd">'
     f'<animate attributeName="opacity" values="0;1;0" dur="{random.uniform(1.6, 3.4):.1f}s" '
     f'begin="{random.uniform(0, 2):.1f}s" repeatCount="indefinite"/></circle>' for _ in range(30))
 
 svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
 <defs>
-<linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c026d3"/><stop offset="1" stop-color="#5b6cff"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#3b82f6"/></linearGradient>
 {defs}
 </defs>
-<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="18" fill="#0a0b1a" stroke="url(#g)" stroke-width="2"/>
+<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="18" fill="#000000" stroke="url(#g)" stroke-width="2"/>
 {stars}
-<text x="{W/2}" y="46" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="800" font-size="30" fill="url(#g)">✦ VCX · age on GitHub ✦</text>
-<text x="{W/2}" y="72" text-anchor="middle" font-family="monospace" font-size="14" fill="#c9d6ff">since {born:%b %d, %Y}</text>
-<line x1="26" y1="{FY:.0f}" x2="{W-26}" y2="{FY:.0f}" stroke="#7c8cff" stroke-opacity=".3" stroke-dasharray="4 6"/>
+<text x="{W/2}" y="46" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="800" font-size="26" fill="url(#g)">✦ VCX · age on GitHub ✦</text>
+<text x="{W/2}" y="72" text-anchor="middle" font-family="monospace" font-size="14" fill="#dbeafe">since {born:%b %d, %Y}</text>
 {body}{hearts}{labels}{petals}
 </svg>"""
 

@@ -1,11 +1,11 @@
 import os, math, html
 from icons import icon
 
-W = 860
-CARD, TXT, SKY = "#11122b", "#c9d6ff", "#38bdf8"
+W = 430
+CARD, TXT, SKY = "#0a0f1c", "#dbeafe", "#38bdf8"
 FONT = "Segoe UI,Arial,sans-serif"
 DEFS = ('<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0">'
-        '<stop offset="0" stop-color="#c026d3"/><stop offset=".55" stop-color="#7c3aed"/>'
+        '<stop offset="0" stop-color="#2563eb"/><stop offset=".55" stop-color="#1d4ed8"/>'
         '<stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>')
 
 def hexpts(cx, cy, r):
@@ -16,7 +16,7 @@ def hexpts(cx, cy, r):
 def head(title, ic, y=0):
     x_end = 72 + len(title) * 16 + 18
     return (f'<polygon points="{hexpts(34, y + 32, 24)}" fill="{CARD}" stroke="url(#g)" stroke-width="2" stroke-linejoin="round"/>'
-            + icon(ic, 22, y + 20, 24, "#d946ef")
+            + icon(ic, 22, y + 20, 24, "#38bdf8")
             + f'<text x="72" y="{y + 41}" font-family="{FONT}" font-weight="800" font-size="26" fill="url(#g)">{html.escape(title)}</text>'
             f'<rect x="{x_end}" y="{y + 31}" width="{W - 24 - x_end}" height="2" rx="1" fill="url(#g)" opacity=".5"/>'
             f'<circle r="4" cy="{y + 32}" fill="{SKY}" opacity="0">'
@@ -33,18 +33,18 @@ def heading(name, title, ic):
     save(name, 64, head(title, ic))
 
 def panel(name, title, ic, rows):
-    RH = 38
+    RH = 56
     h = 84 + len(rows) * RH + 8
     body = (f'<rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="16" fill="{CARD}" '
             'stroke="url(#g)" stroke-width="1.8"/>') + head(title, ic, 6)
     for k, (ri, key, rest) in enumerate(rows):
-        y0 = 96 + k * RH
+        y0 = 100 + k * RH
         body += (f'<g opacity="0"><animate attributeName="opacity" from="0" to="1" dur=".5s" '
                  f'begin="{k * .15:.2f}s" fill="freeze"/>'
-                 + icon(ri, 34, y0 - 19, 22, "#7c8cff")
+                 + icon(ri, 34, y0 - 19, 22, "#60a5fa")
                  + f'<text x="72" y="{y0}" font-family="{FONT}" font-size="18">'
                  f'<tspan font-weight="800" fill="{SKY}">{html.escape(key)}</tspan>'
-                 f'<tspan fill="{TXT}"> {html.escape(rest)}</tspan></text></g>')
+                 f'<tspan x="72" dy="22" font-size="16" fill="{TXT}">{html.escape(rest)}</tspan></text></g>')
     save(name, h, body)
 
 panel("p_about", "What I do", "code", [
@@ -73,7 +73,7 @@ heading("h_pinned", "Pinned", "pin")
 heading("h_stats", "Stats", "chart")
 heading("h_visitors", "Visitors", "eye")
 save("footer", 56,
-     icon("heart", W / 2 - 10, 2, 20, "#d946ef")
+     icon("heart", W / 2 - 10, 2, 20, "#38bdf8")
      + f'<text x="{W / 2}" y="46" text-anchor="middle" font-family="monospace" font-size="13" '
-       f'fill="#8e9bd6">built from a phone, drawn by Actions</text>')
+       f'fill="#7a8fb8">built from a phone, drawn by Actions</text>')
 print("sections done")

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&color=7c8cff&center=true&vCenter=true&width=435&lines=Hooking+MCBE+on+Termux;Native+C%2B%2B+mods;Own+RE+tooling;No+PC.+No+excuses." />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&color=60a5fa&center=true&vCenter=true&width=435&lines=Hooking+MCBE+on+Termux;Native+C%2B%2B+mods;Own+RE+tooling;No+PC.+No+excuses." />
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@
 
 <p align="center">
   <img alt="Visitors" src="https://raw.githubusercontent.com/Viablecobra/Viablecobra/output/h_visitors.svg" />
-  <img alt="Visitors" src="https://komarev.com/ghpvc/?username=Viablecobra&label=Visitors&color=c026d3&style=for-the-badge" />
+  <img alt="Visitors" src="https://komarev.com/ghpvc/?username=Viablecobra&label=Visitors&color=2563eb&style=for-the-badge" />
 </p>
 
 <p align="center">
